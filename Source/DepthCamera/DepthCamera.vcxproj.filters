@@ -24,6 +24,9 @@
     <ClInclude Include="SdkSession.h">
       <Filter>头文件</Filter>
     </ClInclude>
+    <ClInclude Include="..\Include\DepthCamera\DepthCameraExport.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="DepthCameraControl.cpp">

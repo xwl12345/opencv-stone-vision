@@ -6,6 +6,7 @@
 #include <iostream>
 #include <mutex>
 #include <functional>
+#include <atomic>
 namespace
 {
 	std::mutex    s_sdkErrMtx;
@@ -48,6 +49,8 @@ struct DepthCameraControl::Impl
 	vcamera::CalibInfo calib{};
 
 	mutable std::mutex mtx;
+	std::atomic<bool> depthEnabled{ true };     // 深度流默认开
+	std::atomic<bool> textureEnabled{ false };  // 彩色流默认关
 
 	std::function<void(const DepthFrameData&)> userCb;
 	void FetchCalib();
@@ -321,6 +324,38 @@ bool DepthCameraControl::SetRecoverCaptureAfterReconnect(bool enable)
 	return false;
 }
 
+bool DepthCameraControl::EnableDepthStream(bool enable)
+{
+	if (!IsConnected())
+	{
+		impl->SetError("未连接，流配置须在连接后设置");
+		return false;
+	}
+	if (IsCapturing())
+	{
+		impl->SetError("采集中不允许修改流配置");
+		return false;
+	}
+	impl->depthEnabled.store(enable);
+	return true;
+}
+
+bool DepthCameraControl::EnableColorStream(bool enable)
+{
+	if (!IsConnected())
+	{
+		impl->SetError("未连接，流配置须在连接后设置");
+		return false;
+	}
+	if (IsCapturing())
+	{
+		impl->SetError("采集中不允许修改流配置");
+		return false;
+	}
+	impl->textureEnabled.store(enable);
+	return true;
+}
+
 bool DepthCameraControl::StartCapture()
 {
 	if (!IsConnected())
@@ -328,12 +363,30 @@ bool DepthCameraControl::StartCapture()
 		impl->SetError("未连接，请先connect");
 		return false;
 	}
-	auto st = impl->camera.SetSensorEnabled(vcamera::SensorType::Depth, true);
-	if (!st.IsSuccess())
+	if (!impl->depthEnabled && !impl->textureEnabled)
 	{
-		impl->SetError(st.message());
+		impl->SetError("深度与彩色流均未开启");
 		return false;
 	}
+	if (impl->depthEnabled)
+	{
+		auto st = impl->camera.SetSensorEnabled(vcamera::SensorType::Depth, true);
+		if (!st.IsSuccess())
+		{
+			impl->SetError(st.message());
+			return false;
+		}
+	}
+	if (impl->textureEnabled)
+	{
+		auto st = impl->camera.SetSensorEnabled(vcamera::SensorType::Texture, true);
+		if (!st.IsSuccess())
+		{
+			impl->SetError(st.message());
+			return false;
+		}
+	}
+
 	auto ret = impl->camera.StartCapture();
 	if (!ret.IsSuccess())
 	{
@@ -470,21 +523,34 @@ void DepthCameraControl::Impl::RegisterFrameCallback()
 	Impl* self = this;
 	camera.RegisterFrameSetCallback([self](const vcamera::FrameSet& fs)
 		{
-			auto img = fs.GetImage(vcamera::SensorType::Depth);
-			if (!img.IsValid()) return;          // 先判 IsValid 再碰 data()
-			if (img.pixel_format() != vcamera::PixelFormat::DEPTH16)
-			{
-				self->SetError("非DEPTH16格式(" + std::to_string(int(img.pixel_format())) + ")");
-				
-				return;
-			}
-			const uint16_t* ptr = reinterpret_cast<const uint16_t*>(img.data());
 			DepthFrameData frame;
-			frame.width = img.width();
-			frame.height = img.height();
-			frame.scaleUnit = float(img.scale_unit());
-			frame.timestampNs = img.time_stamp();
-			frame.depth.assign(ptr, ptr + static_cast<size_t>(frame.width) * frame.height);
+
+			if (self->depthEnabled)
+			{
+				auto img = fs.GetImage(vcamera::SensorType::Depth);
+				if (img.IsValid() && img.pixel_format() == vcamera::PixelFormat::DEPTH16)
+				{
+					const uint16_t* ptr = reinterpret_cast<const uint16_t*>(img.data());
+					frame.width = img.width();
+					frame.height = img.height();
+					frame.scaleUnit = float(img.scale_unit());
+					frame.timestampNs = img.time_stamp();
+					frame.depth.assign(ptr, ptr + static_cast<size_t>(frame.width) * frame.height);
+				}
+			}
+
+			if (self->textureEnabled)
+			{
+				auto tex = fs.GetImage(vcamera::SensorType::Texture);
+				if (tex.IsValid() && tex.pixel_format() == vcamera::PixelFormat::BGR24)
+				{
+					frame.textureWidth = tex.width();
+					frame.textureHeight = tex.height();
+					const uint8_t* tp = tex.data();     // data() 本身就是 uint8_t*，不用 cast
+					frame.texture.assign(tp, tp + static_cast<size_t>(tex.width()) * tex.height() * 3);
+				}
+				// 无效/非BGR24：静默跳过，texture 留空 = 本帧无彩色，不是错误
+			}
 
 			DepthFrameData temp;
 			std::function<void(const DepthFrameData&)> cb;

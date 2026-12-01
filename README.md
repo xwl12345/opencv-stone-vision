@@ -26,6 +26,7 @@
 opencv-stone-vision.slnx
 option.yaml             检测参数与测试图片路径
 images/                 测试图片
+  depth/synthetic/      合成深度图和真值掩膜（程序生成，非实拍），格式与用法见该目录下的 README
 Source/
   StoneVision/          StoneVision：主程序、颜色检测、配置加载；CameraSmokeTest 为相机封装自测
   DepthCamera/          相机 SDK 封装，编译成动态库 DepthCamera.dll
@@ -33,6 +34,8 @@ Source/
 ThirdParty/             第三方库（不入库，需自行放置，见下节）
 Int/ Output/            构建中间目录与输出（不入库）
 lib/                    动态库的导入库（.lib），构建产物，不入库
+tools/
+  synth_depth/          合成深度图生成器，独立小程序，不在解决方案里，用法见 images/depth/synthetic/README.md
 ```
 
 `DepthCamera` 的封装类不带命名空间，`DepthCameraControl`、`DepthFrameData`、`SdkSession` 都直接在全局作用域，用的时候不用加前缀。

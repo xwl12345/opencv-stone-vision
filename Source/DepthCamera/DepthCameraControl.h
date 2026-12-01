@@ -55,6 +55,10 @@ public:
 	bool DisableAutoReconnect();
 	bool SetRecoverCaptureAfterReconnect(bool enable);
 
+	//流配置：深度默认开启、彩色默认关闭；须在 Connect 之后、StartCapture 之前调用
+	bool EnableDepthStream(bool enable = true);
+	bool EnableColorStream(bool enable = true);
+
 	//采集
 	bool StartCapture();
 	bool StopCapture();
