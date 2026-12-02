@@ -55,6 +55,9 @@ public:
 	bool DisableAutoReconnect();
 	bool SetRecoverCaptureAfterReconnect(bool enable);
 
+	//设置软触发(测试使用）
+	bool EnableSoftTriggerMode(bool enable = true);
+
 	//流配置：深度默认开启、彩色默认关闭；须在 Connect 之后、StartCapture 之前调用
 	bool EnableDepthStream(bool enable = true);
 	bool EnableColorStream(bool enable = true);
@@ -64,11 +67,14 @@ public:
 	bool StopCapture();
 	bool IsCapturing() const;
 	bool FireSoftwareTrigger();
-	bool GetLastDepth(DepthFrameData& out) const;
+	bool GetLastFrame(DepthFrameData& out) const;
 	void SetFrameCallback(std::function<void(const DepthFrameData&)> cb);
 
 	std::string LastError() const;
 
+	//读取已出帧数，读到就GetLastFrame
+	uint64_t LatestFrameSeq() const;
+	
 private:
 	struct Impl;
 	std::unique_ptr<Impl> impl;

@@ -2,6 +2,7 @@
 #include "vcamera/version.h"
 #include "vcamera/cameraUtils.h"
 #include "vcamera/camera.h"
+#include "vcamera/feature.h"
 #include "SdkSession.h"
 #include <iostream>
 #include <mutex>
@@ -35,6 +36,7 @@ namespace
 //
 //    return 0;
 //}
+
 struct DepthCameraControl::Impl
 {
 	vcamera::Camera camera; 
@@ -51,14 +53,15 @@ struct DepthCameraControl::Impl
 	mutable std::mutex mtx;
 	std::atomic<bool> depthEnabled{ true };     // 深度流默认开
 	std::atomic<bool> textureEnabled{ false };  // 彩色流默认关
-
+	std::atomic<bool> softTrigger{ false };		//软触发模式
+	uint64_t frameSeq = 0;
 	std::function<void(const DepthFrameData&)> userCb;
-	void FetchCalib();
+	bool FetchCalib();
 	void SetState(DepthCameraState s);
 	void SetError(const std::string& msg);
 	void RegisterEventCallback();
 	void RegisterFrameCallback();
-	
+	bool SetIntFeature(const char* name, int value);
 };
 
 DepthCameraControl::DepthCameraControl()
@@ -194,7 +197,12 @@ bool DepthCameraControl::Connect()
 		impl->camera.GetCameraInfo(info);
 		impl->model = info.model;
 		impl->SetState(DepthCameraState::Opened);
-		impl->FetchCalib();
+		if (!impl->FetchCalib())
+		{
+			impl->camera.Disconnect();          // 已经连上了，要撤回
+			impl->SetState(DepthCameraState::Closed);
+			return false;
+		}
 		return true;
 
 	}
@@ -214,6 +222,7 @@ bool DepthCameraControl::Disconnect()
 		impl->opened = false;
 		return true;
 	}
+	impl->SetError(ret.message());
 	return false;
 }
 
@@ -250,6 +259,7 @@ bool DepthCameraControl::EnableAutoReconnect()
 		}
 		return true;
 	}
+	impl->SetError("此时不能设置重连");
 	return false;
 }
 
@@ -268,7 +278,10 @@ bool DepthCameraControl::EnableAutoReconnect(int maxAttempts)
 			}
 			return true;
 		}
+		impl->SetError("maxAttempts 必须大于 0");
+		return false;
 	}
+	impl->SetError("此时不能设置重连");
 	return false;
 }
 
@@ -287,7 +300,10 @@ bool DepthCameraControl::EnableAutoReconnect(double maxSeconds)
 			}
 			return true;
 		}
+		impl->SetError("maxSecond 必须大于 0");
+		return false;
 	}
+	impl->SetError("此时不能设置重连");
 	return false;
 }
 
@@ -306,6 +322,7 @@ bool DepthCameraControl::DisableAutoReconnect()
 			return false;
 		}
 	}
+	impl->SetError("此时不能设置重连");
 	return false;
 }
 
@@ -321,7 +338,40 @@ bool DepthCameraControl::SetRecoverCaptureAfterReconnect(bool enable)
 		}
 		return true;
 	}
+	impl->SetError("此时不能设置重连");
 	return false;
+}
+
+bool DepthCameraControl::EnableSoftTriggerMode(bool enable)
+{
+	if (!IsConnected()) 
+	{ 
+		impl->SetError("未连接，触发模式须在连接后设置"); 
+		return false; 
+	}
+	if (IsCapturing()) 
+	{ 
+		impl->SetError("采集中不允许修改触发模式");     
+		return false; 
+	}
+
+	if (enable)
+	{
+		if (!impl->SetIntFeature("AcquisitionMode", 0)) //AcquisitionMode 0 代表出单帧，1 为多帧模式，2 为连续
+			return false;   // SingleFrame
+		if (!impl->SetIntFeature("TriggerSource", 8))                 // TriggerSource 0 代表硬件触发，8 代表软件触发
+		{
+			impl->SetIntFeature("AcquisitionMode", 2);                  // 回滚
+			return false;
+		}
+	}
+	else
+	{
+		if (!impl->SetIntFeature("AcquisitionMode", 2)) 
+			return false;   // 恢复连续，TriggerSource 不用管
+	}
+	impl->softTrigger.store(enable);
+	return true;
 }
 
 bool DepthCameraControl::EnableDepthStream(bool enable)
@@ -331,10 +381,10 @@ bool DepthCameraControl::EnableDepthStream(bool enable)
 		impl->SetError("未连接，流配置须在连接后设置");
 		return false;
 	}
-	if (IsCapturing())
-	{
+	if (IsCapturing()) 
+	{ 
 		impl->SetError("采集中不允许修改流配置");
-		return false;
+		return false; 
 	}
 	impl->depthEnabled.store(enable);
 	return true;
@@ -373,7 +423,7 @@ bool DepthCameraControl::StartCapture()
 		auto st = impl->camera.SetSensorEnabled(vcamera::SensorType::Depth, true);
 		if (!st.IsSuccess())
 		{
-			impl->SetError(st.message());
+			impl->SetError(st.message()); 
 			return false;
 		}
 	}
@@ -386,7 +436,7 @@ bool DepthCameraControl::StartCapture()
 			return false;
 		}
 	}
-
+	
 	auto ret = impl->camera.StartCapture();
 	if (!ret.IsSuccess())
 	{
@@ -421,10 +471,27 @@ bool DepthCameraControl::IsCapturing() const
 
 bool DepthCameraControl::FireSoftwareTrigger()
 {
-	return false;
+	if (!IsCapturing())
+	{ 
+		impl->SetError("未在采集，无法触发"); 
+		return false; 
+	}
+	if (!impl->softTrigger.load()) 
+	{ 
+		impl->SetError("当前不是软触发模式，请先 EnableSoftTriggerMode");
+		return false; 
+	}
+
+	auto st = impl->camera.FireSoftwareTrigger();
+	if (!st.IsSuccess()) 
+	{ 
+		impl->SetError(st.message());
+		return false; 
+	}
+	return true;
 }
 
-bool DepthCameraControl::GetLastDepth(DepthFrameData& out) const
+bool DepthCameraControl::GetLastFrame(DepthFrameData& out) const
 {
 	if (!IsConnected())
 	{
@@ -443,6 +510,7 @@ bool DepthCameraControl::GetLastDepth(DepthFrameData& out) const
 	if (!ok)
 	{
 		impl->SetError("尚无有效帧");
+		return false;
 	}
 	return ok;
 	
@@ -460,13 +528,21 @@ std::string DepthCameraControl::LastError() const
 	return impl->lastError;
 }
 
-void DepthCameraControl::Impl::FetchCalib()
+uint64_t DepthCameraControl::LatestFrameSeq() const
+{
+	std::lock_guard<std::mutex> lock(impl->mtx);
+	return impl->frameSeq;
+}
+
+bool DepthCameraControl::Impl::FetchCalib()
 {
 	auto st=camera.GetFactoryCalibInfo(vcamera::SensorType::Depth, calib);
 	if (!st.IsSuccess())
 	{
-		SetError(st.message());
+		SetError("GetFactoryCalibInfo: "+st.message());
+		return false;
 	}
+	return true;
 }
 
 void DepthCameraControl::Impl::SetState(DepthCameraState s)
@@ -525,10 +601,10 @@ void DepthCameraControl::Impl::RegisterFrameCallback()
 		{
 			DepthFrameData frame;
 
-			if (self->depthEnabled)
+			if(self->depthEnabled)
 			{
 				auto img = fs.GetImage(vcamera::SensorType::Depth);
-				if (img.IsValid() && img.pixel_format() == vcamera::PixelFormat::DEPTH16)
+				if (img.IsValid()&&img.pixel_format() == vcamera::PixelFormat::DEPTH16)
 				{
 					const uint16_t* ptr = reinterpret_cast<const uint16_t*>(img.data());
 					frame.width = img.width();
@@ -537,6 +613,7 @@ void DepthCameraControl::Impl::RegisterFrameCallback()
 					frame.timestampNs = img.time_stamp();
 					frame.depth.assign(ptr, ptr + static_cast<size_t>(frame.width) * frame.height);
 				}
+				
 			}
 
 			if (self->textureEnabled)
@@ -551,12 +628,12 @@ void DepthCameraControl::Impl::RegisterFrameCallback()
 				}
 				// 无效/非BGR24：静默跳过，texture 留空 = 本帧无彩色，不是错误
 			}
-
 			DepthFrameData temp;
 			std::function<void(const DepthFrameData&)> cb;
 			{
 				std::lock_guard<std::mutex> lock(self->mtx);
 				self->latest = std::move(frame);
+				++self->frameSeq;
 				cb = self->userCb;
 				temp = self->latest;
 			}
@@ -567,4 +644,22 @@ void DepthCameraControl::Impl::RegisterFrameCallback()
 		});
 	
 
+}
+
+bool DepthCameraControl::Impl::SetIntFeature(const char* name, int value)
+{
+	vcamera::Feature f;
+	auto st = camera.GetFeature(name, f);
+	if (!st.IsSuccess())
+	{
+		SetError(std::string("GetFeature ") + name + ": " + st.message()); 
+		return false; 
+	}
+	st = f.SetValue(value);
+	if (!st.IsSuccess())
+	{ 
+		SetError(std::string("SetValue ") + name + "=" + std::to_string(value) + ": " + st.message());
+		return false; 
+	}
+	return true;
 }

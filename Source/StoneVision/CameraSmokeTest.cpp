@@ -1,4 +1,4 @@
-#include "CameraSmokeTest.h"
+﻿#include "CameraSmokeTest.h"
 #include "DepthCameraControl.h"
 #include <iostream>
 
@@ -35,12 +35,12 @@ bool RunCameraSmokeTest()
 		std::cout << "Disconnect: " << ctrl.Disconnect() << std::endl;
 
 		DepthFrameData frame;
-		ctrl.GetLastDepth(frame);
+		ctrl.GetLastFrame(frame);
 		std::cout << ctrl.LastError() << std::endl;
 
 		ctrl.SetFrameCallback([](const DepthFrameData&) { std::cout << "cb" << std::endl; });
 		ctrl.StopCapture();
-		ctrl.GetLastDepth(frame);
+		ctrl.GetLastFrame(frame);
 		std::cout << ctrl.LastError() << std::endl;
 	}
 

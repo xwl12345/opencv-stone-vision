@@ -33,3 +33,7 @@ docs/
 
 # 动态库导入库（构建产物）
 lib/
+
+# 合成深度图测试素材与生成脚本（本地留存，等实机实拍数据后再说）
+images/depth/
+tools/synth_depth/
