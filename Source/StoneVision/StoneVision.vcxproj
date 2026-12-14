@@ -104,12 +104,14 @@
     <ClCompile Include="main.cpp" />
     <ClCompile Include="ColorDetector.cpp" />
     <ClCompile Include="CameraSmokeTest.cpp" />
+    <ClCompile Include="DepthDetection.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ConfigLoader.h" />
     <ClInclude Include="DetectorParams.h" />
     <ClInclude Include="ColorDetector.h" />
     <ClInclude Include="CameraSmokeTest.h" />
+    <ClInclude Include="DepthDetection.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
