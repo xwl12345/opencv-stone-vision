@@ -27,10 +27,14 @@ opencv-stone-vision.slnx
 option.yaml             检测参数与测试图片路径
 images/                 示例图片（blue_block.jpg、green_balls.jpg 已入库；depth/ 见下）
 Source/
-  Opencv-Stone-Vision/  Opencv-Stone-Vision：主程序、颜色检测、配置加载、深度图轮廓提取；CameraSmokeTest 为相机封装自测
-  Backage/              对标公司主项目结构的模块占位工程（尚未写代码）
-  DepthCamera/          相机 SDK 封装，编译成动态库 DepthCamera.dll
-  Include/DepthCamera/  DepthCameraExport.h，导出宏 DEPTH_CAMERA_API 的定义
+  Opencv-Stone-Vision/  主程序 cpp；头文件统一放 Include/Opencv-Stone-Vision/
+  Algorithm/            算法占位工程（StaticLibrary，待写代码）
+  Backage/              中间层占位工程（StaticLibrary，待写代码）
+  DepthCamera/          图漾相机 SDK 封装 cpp，编译成动态库 DepthCamera.dll
+  Include/              全部头文件，按模块分目录（Include/<工程名>/），对标公司规范
+    Backage/            CameraManager.h
+    DepthCamera/        DepthCameraControl.h、DepthFrame.h、SdkSession.h、DepthCameraExport.h
+    Opencv-Stone-Vision/ CameraSmokeTest.h、ColorDetector.h、ConfigLoader.h、DepthDetection.h、DetectorParams.h
 ThirdParty/             第三方库（不入库，需自行放置，见下节）
 Int/ Output/            构建中间目录与输出（不入库）
 lib/                    动态库的导入库（.lib），构建产物，不入库

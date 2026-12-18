@@ -102,9 +102,16 @@
   <ItemGroup>
     <ClCompile Include="main.cpp" />
     <ClCompile Include="CameraSmokeTest.cpp" />
+    <ClCompile Include="ColorDetector.cpp" />
+    <ClCompile Include="ConfigLoader.cpp" />
+    <ClCompile Include="DepthDetection.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="CameraSmokeTest.h" />
+    <ClInclude Include="..\..\Include\Opencv-Stone-Vision\CameraSmokeTest.h" />
+    <ClInclude Include="..\..\Include\Opencv-Stone-Vision\ColorDetector.h" />
+    <ClInclude Include="..\..\Include\Opencv-Stone-Vision\ConfigLoader.h" />
+    <ClInclude Include="..\..\Include\Opencv-Stone-Vision\DepthDetection.h" />
+    <ClInclude Include="..\..\Include\Opencv-Stone-Vision\DetectorParams.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

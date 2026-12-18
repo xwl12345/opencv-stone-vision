@@ -1,4 +1,4 @@
-#include "ConfigLoader.h"
+#include "Opencv-Stone-Vision/ConfigLoader.h"
 #include <iostream>
 bool ConfigLoader::loadFromFile(const std::string& path, DetectorParams& lParams)
 {

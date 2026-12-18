@@ -1,5 +1,5 @@
-﻿#include "CameraSmokeTest.h"
-#include "DepthCameraControl.h"
+﻿#include "Opencv-Stone-Vision/CameraSmokeTest.h"
+#include "DepthCamera/DepthCameraControl.h"
 #include <iostream>
 
 bool RunCameraSmokeTest()

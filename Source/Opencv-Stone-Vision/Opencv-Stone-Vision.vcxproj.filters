@@ -21,9 +21,30 @@
     <ClCompile Include="CameraSmokeTest.cpp">
       <Filter>源文件</Filter>
     </ClCompile>
+    <ClCompile Include="ColorDetector.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="ConfigLoader.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="DepthDetection.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="CameraSmokeTest.h">
+    <ClInclude Include="..\..\Include\Opencv-Stone-Vision\CameraSmokeTest.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Include\Opencv-Stone-Vision\ColorDetector.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Include\Opencv-Stone-Vision\ConfigLoader.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Include\Opencv-Stone-Vision\DepthDetection.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Include\Opencv-Stone-Vision\DetectorParams.h">
       <Filter>头文件</Filter>
     </ClInclude>
   </ItemGroup>

@@ -1,9 +1,9 @@
-﻿#include "DepthCameraControl.h"
+﻿#include "DepthCamera/DepthCameraControl.h"
 #include "vcamera/version.h"
 #include "vcamera/cameraUtils.h"
 #include "vcamera/camera.h"
 #include "vcamera/feature.h"
-#include "SdkSession.h"
+#include "DepthCamera/SdkSession.h"
 #include <iostream>
 #include <mutex>
 #include <functional>

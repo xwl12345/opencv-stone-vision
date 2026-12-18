@@ -1,4 +1,4 @@
-#include "ColorDetector.h"
+#include "Opencv-Stone-Vision/ColorDetector.h"
 
 void onMouse(int event, int x, int y,int flag,void* userdata)
 {

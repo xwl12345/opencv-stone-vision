@@ -1,8 +1,8 @@
-#include "ColorDetector.h"
-#include "ConfigLoader.h"
-#include "DetectorParams.h"
-#include "CameraSmokeTest.h"
-#include "DepthDetection.h"
+#include "Opencv-Stone-Vision/ColorDetector.h"
+#include "Opencv-Stone-Vision/ConfigLoader.h"
+#include "Opencv-Stone-Vision/DetectorParams.h"
+#include "Opencv-Stone-Vision/CameraSmokeTest.h"
+#include "Opencv-Stone-Vision/DepthDetection.h"
 #include <opencv2/core/utils/logger.hpp>
 #include <opencv2/imgproc.hpp>
 #include <algorithm>

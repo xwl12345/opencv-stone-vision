@@ -1,5 +1,5 @@
 ﻿#pragma once
-#include "DepthFrame.h"
+#include "DepthCamera/DepthFrame.h"
 #include <cstdint>
 #include <functional>
 #include <memory>

@@ -2,7 +2,7 @@
 #include <opencv2/opencv.hpp>
 #include <iostream>
 #include <string>
-#include "DetectorParams.h"
+#include "Opencv-Stone-Vision/DetectorParams.h"
 class ColorDetector
 {
 public:

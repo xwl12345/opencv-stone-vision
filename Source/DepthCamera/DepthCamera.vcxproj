@@ -95,10 +95,10 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClInclude Include="DepthCameraControl.h" />
-    <ClInclude Include="DepthFrame.h" />
+    <ClInclude Include="..\Include\DepthCamera\DepthCameraControl.h" />
+    <ClInclude Include="..\Include\DepthCamera\DepthFrame.h" />
     <ClInclude Include="..\Include\DepthCamera\DepthCameraExport.h" />
-    <ClInclude Include="SdkSession.h" />
+    <ClInclude Include="..\Include\DepthCamera\SdkSession.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="DepthCameraControl.cpp" />

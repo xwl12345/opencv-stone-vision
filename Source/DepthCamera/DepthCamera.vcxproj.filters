@@ -15,13 +15,13 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="DepthCameraControl.h">
+    <ClInclude Include="..\Include\DepthCamera\DepthCameraControl.h">
       <Filter>头文件</Filter>
     </ClInclude>
-    <ClInclude Include="DepthFrame.h">
+    <ClInclude Include="..\Include\DepthCamera\DepthFrame.h">
       <Filter>头文件</Filter>
     </ClInclude>
-    <ClInclude Include="SdkSession.h">
+    <ClInclude Include="..\Include\DepthCamera\SdkSession.h">
       <Filter>头文件</Filter>
     </ClInclude>
     <ClInclude Include="..\Include\DepthCamera\DepthCameraExport.h">

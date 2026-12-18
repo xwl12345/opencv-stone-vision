@@ -7,7 +7,7 @@
 //    不包含正式项目里梅卡曼德 SDK 的 DepthFrameData 修改（float 深度）。
 // 算法逻辑与正式项目保持一致，便于练手对照。
 
-#include "DepthFrame.h"
+#include "DepthCamera/DepthFrame.h"
 #include <opencv2/core.hpp>
 #include <cstdint>
 #include <string>

@@ -1,4 +1,4 @@
-﻿#include "SdkSession.h"
+﻿#include "DepthCamera/SdkSession.h"
 #include <vcamera/cameraUtils.h>
 #include <mutex>
 

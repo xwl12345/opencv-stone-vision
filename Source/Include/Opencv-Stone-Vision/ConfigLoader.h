@@ -1,5 +1,5 @@
 #pragma once
-#include "DetectorParams.h"
+#include "Opencv-Stone-Vision/DetectorParams.h"
 #include <string>
 class ConfigLoader
 {
