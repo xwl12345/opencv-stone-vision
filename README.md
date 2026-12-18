@@ -27,7 +27,8 @@ opencv-stone-vision.slnx
 option.yaml             检测参数与测试图片路径
 images/                 示例图片（blue_block.jpg、green_balls.jpg 已入库；depth/ 见下）
 Source/
-  StoneVision/          StoneVision：主程序、颜色检测、配置加载；CameraSmokeTest 为相机封装自测
+  Opencv-Stone-Vision/  Opencv-Stone-Vision：主程序、颜色检测、配置加载、深度图轮廓提取；CameraSmokeTest 为相机封装自测
+  Backage/              对标公司主项目结构的模块占位工程（尚未写代码）
   DepthCamera/          相机 SDK 封装，编译成动态库 DepthCamera.dll
   Include/DepthCamera/  DepthCameraExport.h，导出宏 DEPTH_CAMERA_API 的定义
 ThirdParty/             第三方库（不入库，需自行放置，见下节）
@@ -78,5 +79,5 @@ dll 不在输出目录里，需要从 `ThirdParty` 拷到 exe 所在目录（`Ou
 
 `option.yaml` 保存检测参数：`imagePath`（测试图片路径）、`hsvLower` / `hsvUpper`（HSV 阈值）、`openKernelSize` / `closeKernelSize`（开闭运算核大小）、`minContourArea`（最小轮廓面积）。
 
-`option.yaml` 里的 `imagePath` 和 `Source/StoneVision/main.cpp` 里的 yaml 路径目前都是绝对路径，换机器或换目录需要改成新路径。
+`option.yaml` 里的 `imagePath` 和 `Source/Opencv-Stone-Vision/main.cpp` 里的 yaml 路径目前都是绝对路径，换机器或换目录需要改成新路径。
 

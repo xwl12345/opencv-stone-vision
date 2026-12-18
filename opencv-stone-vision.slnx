@@ -2,8 +2,11 @@
   <Configurations>
     <Platform Name="x64" />
   </Configurations>
+  <Project Path="Source/Algorithm/Algorithm.vcxproj" Id="7b1c2d9e-4a3f-4e8b-9c5d-2f6a8b7e1d40" />
+  <Project Path="Source/Backage/Backage.vcxproj" Id="219ebb4d-712f-4dfa-9826-1cac0b184790" />
   <Project Path="Source/DepthCamera/DepthCamera.vcxproj" Id="23cd7e31-5261-4508-911f-3fa743acc12f" />
-  <Project Path="Source/StoneVision/StoneVision.vcxproj" Id="533df24b-c1b1-4109-90ed-89cbdce40f28">
+  <Project Path="Source/Opencv-Stone-Vision/Opencv-Stone-Vision.vcxproj" Id="533df24b-c1b1-4109-90ed-89cbdce40f28">
+    <BuildDependency Project="Source/Algorithm/Algorithm.vcxproj" />
     <BuildDependency Project="Source/DepthCamera/DepthCamera.vcxproj" />
   </Project>
 </Solution>
